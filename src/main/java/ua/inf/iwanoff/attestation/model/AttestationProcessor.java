@@ -302,11 +302,16 @@ public class AttestationProcessor {
 //                            "ТОВ «Мікрофарм»",
 //                            "ТОВ «Мікрофарм»"),
 //            "Micropharm.png");
+//    private Customer customer = new Customer(
+//            new MultiString("Ternopharm LLC",
+//                    "ТОВ «Тернофарм»",
+//                    "ТОВ «Тернофарм»"),
+//            "Ternopharm.jpg");
     private Customer customer = new Customer(
-            new MultiString("Ternopharm LLC",
-                    "ТОВ «Тернофарм»",
-                    "ТОВ «Тернофарм»"),
-            "Ternopharm.jpg");
+            new MultiString("PrJSC Pharmaceutical factory “VIOLA”",
+                    "ПрАТ Фармацевтична фабрика «ВІОЛА»",
+                    "ПрАТ Фармацевтична фабрика «ВІОЛА»"),
+            "ViolaSmall.png");
 //    private Customer customer = new Customer(
 //            new MultiString("Enterprise",
 //                    "Підприємство",
@@ -317,6 +322,6 @@ public class AttestationProcessor {
 //            "ПАТ НВЦ \"Борщагівський хіміко-фармацевтичний завод\"",
 //            "ПАО НПЦ \"Борщаговский химико-фармацевтический завод\""),
 //    "borscanovsky_chphz.png");
-    public static final String VERSION = "2.2.04";
+    public static final String VERSION = "2.2.05";
 
 }
