@@ -1,9 +1,9 @@
 package ua.inf.iwanoff.attestation.model;
 
-import com.lowagie.text.*;
-import com.lowagie.text.Image;
-import com.lowagie.text.alignment.HorizontalAlignment;
-import com.lowagie.text.alignment.VerticalAlignment;
+import org.openpdf.text.*;
+import org.openpdf.text.Image;
+import org.openpdf.text.alignment.HorizontalAlignment;
+import org.openpdf.text.alignment.VerticalAlignment;
 import ua.inf.iwanoff.utils.MultiString;
 import ua.inf.iwanoff.utils.Report;
 import ua.inf.iwanoff.utils.Result;
