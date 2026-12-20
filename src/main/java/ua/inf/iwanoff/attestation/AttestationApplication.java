@@ -1,33 +1,36 @@
 // TODO:
-// DONE 01 Horizontal scroll for the second table only
-// DONE 01 equals sizes for the second table cells
-// DONE 02 Bolded table headers
-// DONE 03 "Requirements for the uncertainties of certified values of WRS" Satisfied / not Satisfied
-// DONE 04 Show times
-// DONE 05 Clean report window
-// DONE 06 Show drift conclusions
-// DONE 07 Update data before calculations
-// 08 Add / Remove Sample
-// 09 Add / Remove X
-// DONE 10 Open / Save settings
+//   DONE 01 Horizontal scroll for the second table only
+//   DONE 01 equals sizes for the second table cells
+//   DONE 02 Bolded table headers
+//   DONE 03 "Requirements for the uncertainties of certified values of WRS" Satisfied / not Satisfied
+//   DONE 04 Show times
+//   DONE 05 Clean report window
+//   DONE 06 Show drift conclusions
+//   DONE 07 Update data before calculations
+// TODO 08 Add / Remove Sample
+// TODO 09 Add / Remove X
+//   DONE 10 Open / Save settings
 // 11 Error messaging
 // 12 Modification checking
 // 13 Right Table restore column
 // 14 Right Table resizable false
-// DONE 15 Show correct common conclusions
+//   DONE 15 Show correct common conclusions
 // 16 Rollback of cell values
-// DONE 17 Third button
-// DONE 18 Generate and save pdf
+//   DONE 17 Third button
+//   DONE 18 Generate and save pdf
 // 19 Change icon
 // 20 Customer setting mechanism
 // 21 Empty "Statistical control" and "Conclusions" on third "tab"
-// DONE 22 Delta character
+//   DONE 22 Delta character
 // 23 Import TXT: UTF/Windows1251
-// DONE 24 SS/WRS correct input
-// DONE 25 Current file name disappears after switching language!
-// DONE 26 Move customer to separate class
+//   DONE 24 SS/WRS correct input
+//   DONE 25 Current file name disappears after switching language!
+//   DONE 26 Move customer to separate class
 // 27 Print
 // 28 Data edit errors (in main table)
+
+// 29 Mark and copy rectangular blocks in tables
+// 30 Standard localization
 
 package ua.inf.iwanoff.attestation;
 

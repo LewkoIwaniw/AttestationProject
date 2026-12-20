@@ -40,16 +40,25 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
+/**
+ * JavaFX controller for the WRS (Working Reference Sample) attestation application.
+ * Manages UI controls, file I/O (XML, TXT, and PDF reports), measurement tables,
+ * calculation schemas (A, B, and C), localization, and application lifecycle events.
+ */
 public class Controller implements Initializable {
+    /** Flag indicating a file open dialog. */
     public static final boolean OPEN_DIALOG = true;
+    /** Flag indicating a file save dialog. */
     public static final boolean SAVE_DIALOG = false;
 
     private ContextMenu contextMenu;
 
+    /** Number of fixed header/metadata rows preceding editable data rows in the tables. */
     public static final int FIXED_ROWS = 4;
 
     private static Stage primaryStage;
     private static Controller controller;
+    /** Application-wide options and window/report settings. */
     public static Options options = new Options();
 
     @FXML private Menu menuFile;
@@ -125,15 +134,25 @@ public class Controller implements Initializable {
     private static final AttestationProcessor processor = AttestationProcessor.getInstance();
     private LeftTableModel leftTableModel = new LeftTableModel(processor);
     private RightTableModel rightTableModel = new RightTableModel(processor);
+    /** Path of the currently open or saved file, or empty if none is active. */
     public static String currentFileName = "";
     private final InvalidationListener leftSelectListener = this::synchronizeWithRight;
     private final InvalidationListener rightSelectListener = this::synchronizeWithLeft;
 
+    /**
+     * Sets the primary application stage and refreshes localized UI labels and window title.
+     *
+     * @param primaryStage the main JavaFX stage
+     */
     public static void setPrimaryStage(Stage primaryStage) {
         Controller.primaryStage = primaryStage;
         controller.switchLanguage();
     }
 
+    /**
+     * Updates menu items, labels, buttons, window title, context menu, and tables
+     * to match the active language and current report unit settings.
+     */
     private void switchLanguage() {
         setText(menuFile, msMFile);
         setText(menuItemFileNew, msMNew);
@@ -189,6 +208,13 @@ public class Controller implements Initializable {
         updateTables();
     }
 
+    /**
+     * Initializes the controller after FXML injection: binds calculation buttons,
+     * registers text input listeners, configures table properties, and schedules {@link WebView} creation.
+     *
+     * @param location  the location used to resolve relative paths for the root object, or {@code null}
+     * @param resources the resources used to localize the root object, or {@code null}
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         processor.setReactFunc(this::updateState);
@@ -208,6 +234,14 @@ public class Controller implements Initializable {
         Platform.runLater(this::addWebView);
     }
 
+    /**
+     * Handles text changes across metadata and parameter fields, marks data as unsaved,
+     * and updates {@link WrsData} or validates numeric parameters on {@link AttestationProcessor}.
+     *
+     * @param observable the observed text property
+     * @param oldValue   the previous text value
+     * @param newValue   the updated text value
+     */
     private void modifyText(Observable observable, String oldValue, String newValue) {
         processor.removeState(AttestationProcessor.STATE_SAVED);
         StringProperty property = (StringProperty) observable;
@@ -265,11 +299,17 @@ public class Controller implements Initializable {
         }
     }
 
+    /**
+     * Enables or disables report-saving controls based on whether calculations have been completed.
+     */
     private void updateState() {
         menuItemFileSaveReport.setDisable(!processor.isCalculated());
         buttonSaveReport.setDisable(!processor.isCalculated());
     }
 
+    /**
+     * Builds and attaches the context menu for adding/removing samples and measurement rows.
+     */
     private void createPopupMenu() {
         MenuItem addSampleItem = new MenuItem(msAddSample.toString());
         addSampleItem.setOnAction(this::addSample);
@@ -284,11 +324,21 @@ public class Controller implements Initializable {
         tableViewLeft.setContextMenu(contextMenu);
     }
 
+    /**
+     * Appends a new sample column to the dataset and refreshes the tables.
+     *
+     * @param actionEvent the triggering action event
+     */
     private void addSample(ActionEvent actionEvent) {
         processor.addSample(processor.getData().size());
         updateTables();
     }
 
+    /**
+     * Prompts the user and, if confirmed, removes the last sample column and refreshes the tables.
+     *
+     * @param actionEvent the triggering action event
+     */
     private void removeSample(ActionEvent actionEvent) {
         if (!showPrompt(msLastSampleWillBeDeleted)) {
             return;
@@ -297,22 +347,38 @@ public class Controller implements Initializable {
         updateTables();
     }
 
+    /**
+     * Registers row selection synchronization listeners on both left and right tables.
+     */
     private void addSelectionListeners() {
         tableViewLeft.getSelectionModel().selectedItemProperty().addListener(leftSelectListener);
         tableViewRight.getSelectionModel().selectedItemProperty().addListener(rightSelectListener);
     }
 
+    /**
+     * Temporarily removes row selection synchronization listeners to prevent feedback loops.
+     */
     private void removeSelectionListeners() {
         tableViewLeft.getSelectionModel().selectedItemProperty().removeListener(leftSelectListener);
         tableViewRight.getSelectionModel().selectedItemProperty().removeListener(rightSelectListener);
     }
 
+    /**
+     * Synchronizes selection from {@code tableViewLeft} to {@code tableViewRight}.
+     *
+     * @param observable the selection property that changed
+     */
     private void synchronizeWithRight(Observable observable) {
         removeSelectionListeners();
         synchronizeTables(tableViewLeft, tableViewRight);
         addSelectionListeners();
     }
 
+    /**
+     * Synchronizes selection from {@code tableViewRight} to {@code tableViewLeft}.
+     *
+     * @param observable the selection property that changed
+     */
     private void synchronizeWithLeft(Observable observable) {
         removeSelectionListeners();
         synchronizeTables(tableViewRight, tableViewLeft);
@@ -320,6 +386,11 @@ public class Controller implements Initializable {
 
     }
 
+    /**
+     * Removes the selected measurement row after validating selection and prompting if data exists.
+     *
+     * @param actionEvent the triggering action event
+     */
     private void removeRow(ActionEvent actionEvent) {
         int index = tableViewLeft.getSelectionModel().getSelectedIndex();
         if (index < FIXED_ROWS) {
@@ -336,6 +407,9 @@ public class Controller implements Initializable {
         updateTables();
     }
 
+    /**
+     * Inserts a new measurement row at the current selection position (or at the end if none is selected).
+     */
     private void addRow() {
         int index = tableViewLeft.getSelectionModel().getSelectedIndex();
         if (index < FIXED_ROWS) {
@@ -346,11 +420,19 @@ public class Controller implements Initializable {
         updateTables();
     }
 
+    /**
+     * Adjusts the minimum and maximum width of {@code tableViewRight} when the scroll pane width changes.
+     *
+     * @param observable the width property of {@code scrollPaneTables}
+     */
     private void changeScrollBarWidth(Observable observable) {
         tableViewRight.setMinWidth(scrollPaneTables.getWidth() - 255);
         tableViewRight.setMaxWidth(scrollPaneTables.getWidth() - 255);
     }
 
+    /**
+     * Creates and anchors a {@link WebView} inside {@code webViewPane} for displaying generated HTML reports.
+     */
     private void addWebView() {
         webView = new WebView();
         AnchorPane.setLeftAnchor(webView, 10.0);
@@ -360,6 +442,9 @@ public class Controller implements Initializable {
         webViewPane.getChildren().add(webView);
     }
 
+    /**
+     * Resets the processor, table models, form fields, report preview, and window title for a new document.
+     */
     @FXML
     private void newFile() {
         processor.doNew();
@@ -383,6 +468,10 @@ public class Controller implements Initializable {
         primaryStage.setTitle(msWrsAttestation.toString());
     }
 
+    /**
+     * Opens an XML or TXT file chosen by the user, populates the model and UI fields,
+     * and updates the working directory and window title.
+     */
     @FXML
     private void open() {
         File file = getFileFromCurrentDir(getFileChooser(null,
@@ -425,6 +514,14 @@ public class Controller implements Initializable {
         }
     }
 
+    /**
+     * Displays an open or save {@link FileChooser} starting in the configured current directory,
+     * falling back to {@code "."} if the stored directory is invalid.
+     *
+     * @param fileChooser the configured file chooser
+     * @param open        {@code true} to show an open dialog, {@code false} to show a save dialog
+     * @return the selected {@link File}, or {@code null} if cancelled
+     */
     private static File getFileFromCurrentDir(FileChooser fileChooser, boolean open) {
         File file;
         try {
@@ -448,6 +545,9 @@ public class Controller implements Initializable {
         return file;
     }
 
+    /**
+     * Imports measurement data from a selected {@code .txt} file into a fresh attestation session.
+     */
     @FXML
     private void importFromTxt() {
         File file = getFileFromCurrentDir(getFileChooser(null, msImportTxt,
@@ -475,6 +575,10 @@ public class Controller implements Initializable {
         }
     }
 
+    /**
+     * Saves the current data to the active XML file, or delegates to {@link #saveAs()}
+     * if no XML file is currently associated.
+     */
     @FXML
     private void save() {
         if (currentFileName.isEmpty() || currentFileName.endsWith(".txt")) {
@@ -492,11 +596,31 @@ public class Controller implements Initializable {
         }
     }
 
+    /**
+     * Creates a {@link FileChooser} with a single primary extension filter plus an all-files filter.
+     *
+     * @param fileName    optional initial file name
+     * @param title       localized dialog title
+     * @param description filter label description
+     * @param extension   primary file extension pattern (e.g., {@code "*.xml"})
+     * @return a configured {@link FileChooser}
+     */
     private static FileChooser getFileChooser(String fileName, final MultiString title, final String description,
                                               final String extension) {
         return getFileChooser(fileName, title, description, extension, null, null);
     }
 
+    /**
+     * Creates a {@link FileChooser} with up to two extension filters plus an all-files filter.
+     *
+     * @param fileName          optional initial file name
+     * @param title             localized dialog title
+     * @param description       first filter label description
+     * @param extension         first file extension pattern
+     * @param secondDescription optional second filter label description
+     * @param secondExtension   optional second file extension pattern
+     * @return a configured {@link FileChooser}
+     */
     private static FileChooser getFileChooser(String fileName, final MultiString title, final String description,
                                               final String extension, final String secondDescription,
                                               final String secondExtension) {
@@ -514,6 +638,9 @@ public class Controller implements Initializable {
         return fileChooser;
     }
 
+    /**
+     * Prompts the user for a target XML filename and saves the current attestation data.
+     */
     @FXML
     private void saveAs() {
         String name = dashAndName(currentFileName);
@@ -534,6 +661,9 @@ public class Controller implements Initializable {
         }
     }
 
+    /**
+     * Exports the calculated attestation report as a PDF file if an attestation has been performed.
+     */
     @FXML
     private void saveReport() {
         if (processor.attestationWasDone()) {
@@ -557,11 +687,20 @@ public class Controller implements Initializable {
         }
     }
 
+    /**
+     * Exits the JavaFX application platform.
+     */
     @FXML
     private void close() {
         Platform.exit();
     }
 
+    /**
+     * Validates input parameters, runs the specified calculation schema ({@code 'A'}, {@code 'B'}, or {@code 'C'}),
+     * displays the resulting HTML report in {@code webView}, and handles domain validation/data errors.
+     *
+     * @param schema calculation schema identifier ({@code 'A'}, {@code 'B'}, or {@code 'C'})
+     */
     private void calcABC(char schema) {
         webView.getEngine().loadContent("");
         if (schema != 'C' && (textFieldXPSS.getText().isEmpty() || !processor.setXPSS(textFieldXPSS.getText()))) {
@@ -599,21 +738,33 @@ public class Controller implements Initializable {
         }
     }
 
+    /**
+     * Runs calculation schema A.
+     */
     @FXML
     private void calcA() {
         calcABC('A');
     }
 
+    /**
+     * Runs calculation schema B.
+     */
     @FXML
     private void calcB() {
         calcABC('B');
     }
 
+    /**
+     * Runs calculation schema C.
+     */
     @FXML
     private void calcC() {
         calcABC('C');
     }
 
+    /**
+     * Switches the application language according to the selected language radio menu item.
+     */
     @FXML
     private void chooseLanguage() {
         if (menuItemOptionsLanguageEnglish.isSelected()) {
@@ -629,6 +780,9 @@ public class Controller implements Initializable {
         //primaryStage.setTitle(msAboutHeader + dashAndName(currentFileName));
     }
 
+    /**
+     * Opens the options dialog and updates the reference sample value label based on selected units.
+     */
     @FXML
     private void showOptions() {
         new OptionsWindow(lang).show(processor.getOptionsData());
@@ -636,6 +790,9 @@ public class Controller implements Initializable {
         labelXPSS.setText(rs.toString());
     }
 
+    /**
+     * Displays an information dialog with application version and copyright details.
+     */
     @FXML
     private void about() {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -646,11 +803,17 @@ public class Controller implements Initializable {
         alert.showAndWait();
     }
 
+    /**
+     * Refreshes both tables when the "show time values" checkbox is toggled.
+     */
     @FXML
     private void checkBoxTimesClick() {
         updateTables();
     }
 
+    /**
+     * Initializes both left and right table views in {@code anchorPaneTables}.
+     */
     private void createTables() {
         leftTableModel.setShowTimes(checkBoxTimes.isSelected());
         updateTable(tableViewLeft, false, leftTableModel, "table-view-left", null, new ColumnData("", 0.99));
@@ -660,6 +823,9 @@ public class Controller implements Initializable {
         updateTable(tableViewRight, true, rightTableModel, "table-view", this::updateData, new ColumnData("1", 0.992));
     }
 
+    /**
+     * Instantiates and configures {@code tableViewRight} inside {@code anchorPaneTables}.
+     */
     private void prepareRightTable() {
         tableViewRight = new TableView();
         AnchorPane.setRightAnchor(tableViewRight, 10.0);
@@ -672,6 +838,10 @@ public class Controller implements Initializable {
         rightTableModel.setShowTimes(checkBoxTimes.isSelected());
     }
 
+    /**
+     * Rebuilds and refreshes both tables and their column headers to reflect current sample count
+     * and time-display settings.
+     */
     private void updateTables() {
         leftTableModel.setShowTimes(checkBoxTimes.isSelected());
         tableViewLeft.getSelectionModel().selectedItemProperty().removeListener(leftSelectListener);
@@ -692,6 +862,11 @@ public class Controller implements Initializable {
         tableViewRight.setMinWidth(scrollPaneTables.getWidth() - tableViewLeft.getWidth() - 34); ////!!!!
     }
 
+    /**
+     * Handles mouse movement events on the left table.
+     *
+     * @param mouseEvent the triggering mouse event
+     */
     private void mouseMoved(MouseEvent mouseEvent) {
         TablePosition<?, ?> pos = (TablePosition<?, ?>)tableViewLeft.getSelectionModel().getSelectedCells().getFirst();
         int row = pos.getRow();
@@ -699,10 +874,23 @@ public class Controller implements Initializable {
         //System.out.println(row + " " + col);
     }
 
+    /**
+     * Returns {@code k} if non-null, or {@code defaultValue} otherwise.
+     *
+     * @param k            candidate value
+     * @param defaultValue fallback value when {@code k} is {@code null}
+     * @param <T>          value type
+     * @return {@code k} if non-null, otherwise {@code defaultValue}
+     */
     public static<T> T getValue(T k, T defaultValue) {
         return k == null ? defaultValue : k;
     }
 
+    /**
+     * Validates and commits an edited cell value in {@code tableViewRight}, or rolls back on invalid input.
+     *
+     * @param event the cell edit commit event
+     */
     private void updateData(TableColumn.CellEditEvent<CellData[], String> event) {
         int col = event.getTablePosition().getColumn();
         int row = event.getTablePosition().getRow();
@@ -720,6 +908,12 @@ public class Controller implements Initializable {
         }
     }
 
+    /**
+     * Loads saved application options from {@code WRS_ini.options} (checking the user profile directory first,
+     * then the working directory), applies window bounds, language, and report settings, and updates the UI.
+     *
+     * @param windowEvent the stage showing/window event triggering option load
+     */
     public static void loadOptions(WindowEvent windowEvent) {
         try {
             options = Options.readOptions(System.getenv("USERPROFILE") + "\\WRS_ini.options");
@@ -763,6 +957,10 @@ public class Controller implements Initializable {
         controller.switchLanguage();
     }
 
+    /**
+     * Persists the current language, window geometry, and report options to {@code WRS_ini.options}
+     * in the user's profile directory.
+     */
     public static void stop() {
         String lan = switch (lang) {
             case EN -> "ENGLISH";
@@ -788,10 +986,21 @@ public class Controller implements Initializable {
         options.saveOptions(System.getenv("USERPROFILE") + "\\WRS_ini.options");
     }
 
+    /**
+     * Returns the current {@link WrsData} model from {@link AttestationProcessor}.
+     *
+     * @return the active {@link WrsData} instance
+     */
     private WrsData data() {
         return processor.getData();
     }
 
+    /**
+     * Checks for unsaved data and unsaved reports before closing, prompting the user to save
+     * or cancel the close event, and exits via {@link Platform#exit()} when clear.
+     *
+     * @param event the window close request event
+     */
     public static void closeCheck(WindowEvent event) {
         if (!processor.isDataSaved()) {
             Boolean result = showConfirmDialog(msAttention, msDataNotSaved);
